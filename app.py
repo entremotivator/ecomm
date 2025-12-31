@@ -1,143 +1,238 @@
 import streamlit as st
+import pandas as pd
+from datetime import datetime
 
-# --------------------
-# App Config
-# --------------------
+# -----------------------------
+# App Configuration
+# -----------------------------
 st.set_page_config(
-    page_title="E-Commerce Product Hub",
+    page_title="All-In-One Commerce Platform",
     layout="wide"
 )
 
-st.title("🛍️ Digital & Service Product Marketplace")
-st.markdown("Browse, sell, and manage digital products & services in one place.")
+# -----------------------------
+# Session State
+# -----------------------------
+if "cart" not in st.session_state:
+    st.session_state.cart = []
 
-# --------------------
-# Product Data
-# --------------------
+if "leads" not in st.session_state:
+    st.session_state.leads = []
+
+# -----------------------------
+# Header
+# -----------------------------
+st.title("🛍️ All-In-One Digital & Service Commerce Platform")
+st.markdown("""
+A unified marketplace for **digital products, physical merchandise, and financial services**.  
+Built for automation, scale, and conversion.
+""")
+
+# -----------------------------
+# Product Catalog
+# -----------------------------
 PRODUCTS = {
-    "📘 Ebooks": [
-        {
-            "name": "AI Income Playbook 2026",
-            "description": "Learn how to use AI tools to create scalable income streams.",
-            "price": "$29",
-            "type": "Digital Product"
-        },
-        {
-            "name": "Grant Money Made Simple",
-            "description": "Step-by-step system to find, apply, and win grants.",
-            "price": "$39",
-            "type": "Digital Product"
-        },
-        {
-            "name": "30-Day Digital Business Launch",
-            "description": "Daily action plan to launch your online business fast.",
-            "price": "$49",
-            "type": "Digital Product"
-        }
-    ],
+    "📘 Ebooks": {
+        "description": "Instant-download digital guides designed to educate, automate, and generate income.",
+        "items": [
+            {
+                "name": "AI Income Playbook 2026",
+                "price": 29,
+                "type": "Digital Product",
+                "details": "Learn AI monetization, automation workflows, and scalable income models."
+            },
+            {
+                "name": "Grant Money Made Simple",
+                "price": 39,
+                "type": "Digital Product",
+                "details": "Templates, strategies, and real examples to win grants."
+            },
+            {
+                "name": "30-Day Digital Business Launch",
+                "price": 49,
+                "type": "Digital Product",
+                "details": "Daily tasks, worksheets, and launch checklists."
+            }
+        ]
+    },
 
-    "👕 Grandparent Assist T-Shirts": [
-        {
-            "name": "Promoted to Grandparent – On Call",
-            "description": "Fun gift tee for proud grandparents.",
-            "price": "$24.99",
-            "type": "Physical Product"
-        },
-        {
-            "name": "Grandparent Assist Crew",
-            "description": "Clean modern design for everyday wear.",
-            "price": "$24.99",
-            "type": "Physical Product"
-        },
-        {
-            "name": "Weekend Babysitter. Full-Time Love.",
-            "description": "Emotional + humorous bestseller.",
-            "price": "$27.99",
-            "type": "Physical Product"
-        }
-    ],
+    "👕 Grandparent Assist T-Shirts": {
+        "description": "High-emotion, gift-ready apparel designed for grandparents and families.",
+        "items": [
+            {
+                "name": "Promoted to Grandparent – On Call",
+                "price": 24.99,
+                "type": "Physical Product",
+                "details": "Bold typography, premium cotton tee."
+            },
+            {
+                "name": "Grandparent Assist Crew",
+                "price": 24.99,
+                "type": "Physical Product",
+                "details": "Clean modern design. Bestseller."
+            },
+            {
+                "name": "Weekend Babysitter. Full-Time Love.",
+                "price": 27.99,
+                "type": "Physical Product",
+                "details": "Humor + emotion = viral gift product."
+            }
+        ]
+    },
 
-    "🏦 Commercial Lending": [
-        {
-            "name": "Commercial Loan Pre-Qualification Report",
-            "description": "Funding readiness score with lender insights.",
-            "price": "$99",
-            "type": "Service"
-        },
-        {
-            "name": "Business Funding Blueprint",
-            "description": "Understand SBA, private lending, and credit stacking.",
-            "price": "$149",
-            "type": "Digital Product"
-        },
-        {
-            "name": "Done-For-You Loan Packaging",
-            "description": "Full document prep and lender matching.",
-            "price": "$1,500+",
-            "type": "Service"
-        }
-    ],
+    "🏦 Commercial Lending": {
+        "description": "Professional funding services for business owners and investors.",
+        "items": [
+            {
+                "name": "Commercial Loan Pre-Qualification Report",
+                "price": 99,
+                "type": "Service",
+                "details": "Funding readiness score with lender feedback."
+            },
+            {
+                "name": "Business Funding Blueprint",
+                "price": 149,
+                "type": "Digital Product",
+                "details": "Understand SBA, private lenders, and credit stacking."
+            },
+            {
+                "name": "Done-For-You Loan Packaging",
+                "price": 1500,
+                "type": "Service",
+                "details": "Full documentation, underwriting prep, and lender matching."
+            }
+        ]
+    },
 
-    "🏡 Reverse Mortgage": [
-        {
-            "name": "Reverse Mortgage Education Kit",
-            "description": "Simple explanations, myths vs facts, and FAQs.",
-            "price": "$49",
-            "type": "Digital Product"
-        },
-        {
-            "name": "Home Equity Strategy Call",
-            "description": "Personalized consultation for homeowners.",
-            "price": "$197",
-            "type": "Service"
-        },
-        {
-            "name": "Reverse Mortgage Readiness Assessment",
-            "description": "Online assessment + scored report.",
-            "price": "$79",
-            "type": "Service"
-        }
-    ]
+    "🏡 Reverse Mortgage": {
+        "description": "Educational and consultative solutions for homeowners 62+.",
+        "items": [
+            {
+                "name": "Reverse Mortgage Education Kit",
+                "price": 49,
+                "type": "Digital Product",
+                "details": "Clear explanations, FAQs, and myths vs facts."
+            },
+            {
+                "name": "Home Equity Strategy Call",
+                "price": 197,
+                "type": "Service",
+                "details": "One-on-one personalized consultation."
+            },
+            {
+                "name": "Reverse Mortgage Readiness Assessment",
+                "price": 79,
+                "type": "Service",
+                "details": "Online assessment + scored readiness report."
+            }
+        ]
+    }
 }
 
-# --------------------
+# -----------------------------
 # Sidebar Navigation
-# --------------------
-st.sidebar.header("📂 Categories")
-category = st.sidebar.radio(
-    "Select a category",
-    list(PRODUCTS.keys())
+# -----------------------------
+st.sidebar.title("📂 Navigation")
+page = st.sidebar.radio(
+    "Go to",
+    ["🏠 Home", "🛍️ Marketplace", "🛒 Cart", "📋 Leads & Export"]
 )
 
-st.sidebar.markdown("---")
-st.sidebar.markdown("🚀 **Built with Streamlit**")
-st.sidebar.markdown("Ready for Stripe, WooCommerce & n8n")
+# -----------------------------
+# HOME PAGE
+# -----------------------------
+if page == "🏠 Home":
+    st.subheader("🚀 Platform Overview")
 
-# --------------------
-# Display Products
-# --------------------
-st.subheader(category)
+    st.markdown("""
+    This platform is designed to:
+    - Sell **digital downloads**
+    - Manage **physical merchandise**
+    - Capture **high-value service leads**
+    - Integrate with **Stripe, WooCommerce, n8n, CRM systems**
+    """)
 
-cols = st.columns(3)
+    cols = st.columns(4)
+    cols[0].metric("Digital Products", "Scalable")
+    cols[1].metric("Physical Products", "Brand Driven")
+    cols[2].metric("Service Leads", "High Ticket")
+    cols[3].metric("Automation Ready", "100%")
 
-for idx, product in enumerate(PRODUCTS[category]):
-    with cols[idx % 3]:
-        st.markdown("### " + product["name"])
-        st.caption(product["type"])
-        st.write(product["description"])
-        st.markdown(f"**Price:** {product['price']}")
+# -----------------------------
+# MARKETPLACE
+# -----------------------------
+elif page == "🛍️ Marketplace":
+    category = st.selectbox("Select Category", list(PRODUCTS.keys()))
 
-        if product["type"] == "Digital Product":
-            st.button("📥 Buy & Download", key=product["name"])
-        elif product["type"] == "Physical Product":
-            st.button("🛒 Add to Cart", key=product["name"])
-        else:
-            st.button("📞 Book Consultation", key=product["name"])
+    st.markdown(f"### {category}")
+    st.caption(PRODUCTS[category]["description"])
 
-# --------------------
-# Footer
-# --------------------
+    cols = st.columns(3)
+
+    for i, product in enumerate(PRODUCTS[category]["items"]):
+        with cols[i % 3]:
+            with st.expander(product["name"], expanded=True):
+                st.write(product["details"])
+                st.markdown(f"**Price:** ${product['price']}")
+                st.caption(product["type"])
+
+                if product["type"] == "Service":
+                    with st.form(product["name"]):
+                        name = st.text_input("Name")
+                        email = st.text_input("Email")
+                        submit = st.form_submit_button("📞 Request Consultation")
+                        if submit:
+                            st.session_state.leads.append({
+                                "product": product["name"],
+                                "name": name,
+                                "email": email,
+                                "date": datetime.now()
+                            })
+                            st.success("Lead submitted!")
+                else:
+                    if st.button("🛒 Add to Cart", key=product["name"]):
+                        st.session_state.cart.append(product)
+                        st.success("Added to cart")
+
+# -----------------------------
+# CART
+# -----------------------------
+elif page == "🛒 Cart":
+    st.subheader("🛒 Your Cart")
+
+    if not st.session_state.cart:
+        st.info("Your cart is empty.")
+    else:
+        total = 0
+        for item in st.session_state.cart:
+            st.write(f"• {item['name']} — ${item['price']}")
+            total += item["price"]
+
+        st.markdown(f"### Total: ${round(total, 2)}")
+        st.button("💳 Proceed to Checkout (Stripe Ready)")
+
+# -----------------------------
+# LEADS + EXPORT
+# -----------------------------
+elif page == "📋 Leads & Export":
+    st.subheader("📋 Captured Leads")
+
+    if st.session_state.leads:
+        df = pd.DataFrame(st.session_state.leads)
+        st.dataframe(df)
+
+        csv = df.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            "⬇️ Download Leads CSV",
+            csv,
+            "leads.csv",
+            "text/csv"
+        )
+    else:
+        st.info("No leads captured yet.")
+
+# -----------------------------
+# FOOTER
+# -----------------------------
 st.markdown("---")
-st.markdown(
-    "© 2026 | Digital Commerce Platform | Built for AI, Automation & Scale"
-)
+st.caption("© 2026 | Built for Digital Commerce, Automation & Scale")
